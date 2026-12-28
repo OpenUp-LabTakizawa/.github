@@ -204,11 +204,11 @@ Breaking Change section should start with the phrase "BREAKING CHANGE: " followe
 Similarly, a Deprecation section should start with "DEPRECATED: " followed by a short description of what is deprecated, a blank line, and a detailed description of the deprecation that also mentions the recommended update path.
 
 [branch]: https://help.github.com/articles/creating-and-deleting-branches-within-your-repository
-[coc]: https://github.com/OpenUp-LabTakizawa/OpenUp-LabTakizawa/blob/main/CODE_OF_CONDUCT.md
+[coc]: https://github.com/OpenUp-LabTakizawa/.github/blob/main/CODE_OF_CONDUCT.md
 [commit-message-format]: https://docs.google.com/document/d/1QrDFcIiPjSLDn3EL15IJygNPiHORgU1_OOAqWjiDU5Y/edit#
-[OpenUp-LabTakizawa-pr]: https://github.com/OpenUp-LabTakizawa/OpenUp-LabTakizawa/pulls
+[OpenUp-LabTakizawa-pr]: https://github.com/OpenUp-LabTakizawa/.github/pulls
 [discord]: https://discord.gg/tSHMqK8VDU
 [fork]: https://help.github.com/articles/fork-a-repo/
-[issue-template]: https://github.com/OpenUp-LabTakizawa/OpenUp-LabTakizawa/tree/main/.github/ISSUE_TEMPLATE
+[issue-template]: https://github.com/OpenUp-LabTakizawa/.github/tree/main/.github/ISSUE_TEMPLATE
 [pr]: https://help.github.com/articles/using-pull-requests/
 [so]: https://stackoverflow.com
