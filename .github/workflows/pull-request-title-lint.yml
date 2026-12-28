@@ -1,6 +1,7 @@
 name: ✨ Check Conventional Commit Title
 
 on:
+  workflow_call:
   pull_request:
     types:
       - opened

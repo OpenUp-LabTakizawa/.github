@@ -1,6 +1,7 @@
 name: 💬 Comment on the pull request
 
 on:
+  workflow_call:
   workflow_run:
     workflows:
       - 📝 Check Conventional Commit
@@ -15,7 +16,10 @@ permissions:
 jobs:
   comment:
     runs-on: ubuntu-latest
-    if: github.event.workflow_run.event == 'pull_request'
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      (github.event.workflow_run.conclusion == 'success' ||
+      github.event.workflow_run.conclusion == 'failure')
     steps:
       - name: Check whether lint produced a result
         id: lint-result
@@ -23,23 +27,18 @@ jobs:
         with:
           script: |
             const run = context.payload.workflow_run
-            const lintJob = {
-              '📝 Check Conventional Commit': 'commitlint',
-              '✨ Check Conventional Commit Title': 'lint-title',
-            }[run.name]
-            if (lintJob) {
-              const jobs = await github.paginate(github.rest.actions.listJobsForWorkflowRunAttempt, {
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                run_id: run.id,
-                attempt_number: run.run_attempt,
-              })
-              if (jobs.some(job => job.name === lintJob && job.conclusion === 'skipped')) {
-                core.setOutput('enabled', 'false')
-                return
-              }
-            }
-            core.setOutput('enabled', 'true')
+            const jobs = await github.paginate(github.rest.actions.listJobsForWorkflowRunAttempt, {
+              ...context.repo,
+              run_id: run.id,
+              attempt_number: run.run_attempt,
+            });
+            // Direct runs use "upload"; reusable callers use "lint / upload".
+            // Do not try to download artifacts after a skipped or failed upload.
+            const uploaded = jobs.some(job =>
+              (job.name === 'upload' || job.name === 'lint / upload') &&
+              job.conclusion === 'success'
+            );
+            core.setOutput('enabled', String(uploaded));
 
       - name: 📥 Download artifact
         if: steps.lint-result.outputs.enabled == 'true'

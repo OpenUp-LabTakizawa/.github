@@ -120,3 +120,36 @@ test('skips an unrelated workflow or mismatched result marker', async () => {
   assert.deepEqual(await run({ workflowPath: '.github/workflows/test.yml' }), []);
   assert.deepEqual(await run({ comment: titleMarker }), []);
 });
+
+// Validate the actual artifact guard for both direct and reusable workflows.
+const guardScript = workflow.match(/      - name: Check whether lint produced a result[\s\S]*?          script: \|\n([\s\S]+?)\n\n      - name:/)[1]
+  .split('\n').map(line => line.slice(12)).join('\n');
+const executeGuard = new (Object.getPrototypeOf(async function () {}).constructor)(
+  'github', 'context', 'core', guardScript,
+);
+async function guard(jobs) {
+  const listJobs = Symbol('listJobsForWorkflowRunAttempt');
+  let enabled;
+  await executeGuard({
+    paginate: async (method, params) => {
+      assert.equal(method, listJobs);
+      assert.deepEqual(params, { owner: 'example', repo: 'project', run_id: 12, attempt_number: 2 });
+      return jobs;
+    },
+    rest: { actions: { listJobsForWorkflowRunAttempt: listJobs } },
+  }, {
+    repo: { owner: 'example', repo: 'project' },
+    payload: { workflow_run: { name: '📝 Check Conventional Commit', id: 12, run_attempt: 2 } },
+  }, { setOutput(name, value) { assert.equal(name, 'enabled'); enabled = value; } });
+  return enabled;
+}
+test('downloads results from a successful direct or reusable upload job', async () => {
+  assert.equal(await guard([{ name: 'upload', conclusion: 'success' }]), 'true');
+  assert.equal(await guard([{ name: 'lint / upload', conclusion: 'success' }]), 'true');
+});
+test('skips artifact download after no upload, a failed upload or a skipped reusable upload', async () => {
+  assert.equal(await guard([]), 'false');
+  assert.equal(await guard([{ name: 'upload', conclusion: 'failure' }]), 'false');
+  assert.equal(await guard([{ name: 'lint / commitlint', conclusion: 'skipped' },
+    { name: 'lint / upload', conclusion: 'skipped' }]), 'false');
+});
